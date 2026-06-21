@@ -2,7 +2,7 @@
 
 ## Phase 1: 基础页面结构 (index.html + style.css)
 - [ ] `PLAN-001` 创建 `index.html` — 页面骨架（timer display、controls、stats、history）
-- [ ] `PLAN-002` 创建 `style.css` — 简约风样式（CSS 变量、三态颜色：工作/休息/完成）
+- [x] `PLAN-002` 创建 `style.css` — 简约风样式（CSS 变量、三态颜色：工作/休息/完成）
 - [ ] `PLAN-003` 创建 `script.js` 基础骨架 — IIFE 或 module 模式
 
 ## Phase 2: 核心计时器 (FEAT-001)
