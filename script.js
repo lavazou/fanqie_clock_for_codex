@@ -42,10 +42,21 @@
       this.el = {
         display: document.getElementById('timer-display'),
         phaseLabel: document.getElementById('phase-label'),
-        roundProgress: document.getElementById('round-progress')
+        roundProgress: document.getElementById('round-progress'),
+        startBtn: document.getElementById('start-btn'),
+        pauseBtn: document.getElementById('pause-btn'),
+        stopBtn: document.getElementById('stop-btn')
       };
-      this.displayEl = this.el.display; // keep backward compat for updateDisplay
+      this.displayEl = this.el.display;
+      this.bindEvents();
       this.updateUI();
+    },
+
+    bindEvents() {
+      var self = this;
+      this.el.startBtn.addEventListener('click', function () {
+        self.start();
+      });
     },
 
     // Start a new pomodoro
