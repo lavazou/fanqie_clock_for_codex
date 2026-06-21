@@ -457,7 +457,7 @@
     },
 
     updateMuteIcon() {
-      this.el.muteBtn.textContent = StorageManager.getMuted() ? '\U0001f507' : '\U0001f514';
+      this.el.muteBtn.textContent = StorageManager.getMuted() ? '🔇' : '🔔';
     },
 
     updateStats() {
