@@ -6,7 +6,7 @@
 - [ ] `PLAN-003` 创建 `script.js` 基础骨架 — IIFE 或 module 模式
 
 ## Phase 2: 核心计时器 (FEAT-001)
-- [ ] `PLAN-004` 实现 TimerEngine — Date 时间戳差值计算倒计时
+- [x] `PLAN-004` 实现 TimerEngine — Date 时间戳差值计算倒计时
 - [ ] `PLAN-005` 实现 StateMachine — idle → pomodoro → alarm → break → long_break 状态流转
 - [ ] `PLAN-006` UI 绑定 — 倒计时数字每秒更新
 - [ ] `PLAN-007` 轮次进度显示（如 2/4）
