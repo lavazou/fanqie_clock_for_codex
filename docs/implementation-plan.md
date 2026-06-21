@@ -1,43 +1,32 @@
-# Implementation Plan: 番茄时钟 (Pomodoro Timer)
+﻿# Implementation Plan: 鐣寗鏃堕挓 (Pomodoro Timer)
 
-## Phase 1: 基础页面结构 (index.html + style.css)
-- [ ] `PLAN-001` 创建 `index.html` — 页面骨架（timer display、controls、stats、history）
-- [x] `PLAN-002` 创建 `style.css` — 简约风样式（CSS 变量、三态颜色：工作/休息/完成）
-- [ ] `PLAN-003` 创建 `script.js` 基础骨架 — IIFE 或 module 模式
+## Phase 1: 鍩虹椤甸潰缁撴瀯 (index.html + style.css)
+- [x] `PLAN-001` 鍒涘缓 `index.html` 鈥?椤甸潰楠ㄦ灦锛坱imer display銆乧ontrols銆乻tats銆乭istory锛?- [x] `PLAN-002` 鍒涘缓 `style.css` 鈥?绠€绾﹂鏍峰紡锛圕SS 鍙橀噺銆佷笁鎬侀鑹诧細宸ヤ綔/浼戞伅/瀹屾垚锛?- [x] `PLAN-003` 鍒涘缓 `script.js` 鍩虹楠ㄦ灦 鈥?IIFE 鎴?module 妯″紡
 
-## Phase 2: 核心计时器 (FEAT-001)
-- [x] `PLAN-004` 实现 TimerEngine — Date 时间戳差值计算倒计时
-- [x] `PLAN-005` 实现 StateMachine — idle → pomodoro → alarm → break → long_break 状态流转
-- [x] `PLAN-006` UI 绑定 — 倒计时数字每秒更新
-- [x] `PLAN-007` 轮次进度显示（如 2/4）
-- [x] `PLAN-008` 自动进入下一阶段（番茄钟 → 短休息 → 番茄钟 → ... → 长休息）
+## Phase 2: 鏍稿績璁℃椂鍣?(FEAT-001)
+- [x] `PLAN-004` 瀹炵幇 TimerEngine 鈥?Date 鏃堕棿鎴冲樊鍊艰绠楀€掕鏃?- [x] `PLAN-005` 瀹炵幇 StateMachine 鈥?idle 鈫?pomodoro 鈫?alarm 鈫?break 鈫?long_break 鐘舵€佹祦杞?- [x] `PLAN-006` UI 缁戝畾 鈥?鍊掕鏃舵暟瀛楁瘡绉掓洿鏂?- [x] `PLAN-007` 杞杩涘害鏄剧ず锛堝 2/4锛?- [x] `PLAN-008` 鑷姩杩涘叆涓嬩竴闃舵锛堢暘鑼勯挓 鈫?鐭紤鎭?鈫?鐣寗閽?鈫?... 鈫?闀夸紤鎭級
 
-## Phase 3: 播放控制 (FEAT-002)
-- [x] `PLAN-009` 开始按钮 — 启动/恢复计时
-- [ ] `PLAN-010` 暂停按钮 — 暂停计时，不重置数据
-- [ ] `PLAN-011` 停止按钮 — 重置所有数据，回到初始状态
-- [ ] `PLAN-012` 按钮状态管理 — 根据计时器状态显示/隐藏/禁用
+## Phase 3: 鎾斁鎺у埗 (FEAT-002)
+- [x] `PLAN-009` 寮€濮嬫寜閽?鈥?鍚姩/鎭㈠璁℃椂
+- [x] `PLAN-010` 鏆傚仠鎸夐挳 鈥?鏆傚仠璁℃椂锛屼笉閲嶇疆鏁版嵁
+- [x] `PLAN-011` 鍋滄鎸夐挳 鈥?閲嶇疆鎵€鏈夋暟鎹紝鍥炲埌鍒濆鐘舵€?- [x] `PLAN-012` 鎸夐挳鐘舵€佺鐞?鈥?鏍规嵁璁℃椂鍣ㄧ姸鎬佹樉绀?闅愯棌/绂佺敤
 
-## Phase 4: 闹铃与通知 (FEAT-003)
-- [ ] `PLAN-013` AudioManager — Web Audio API 生成提示音
-- [ ] `PLAN-014` 静音按钮 — 切换静音状态，保存到 localStorage
-- [ ] `PLAN-015` NotificationManager — 请求授权 + 发送桌面通知
-- [ ] `PLAN-016` 视觉提示 — 计时结束时界面颜色切换 + 提示文字
+## Phase 4: 闂归搩涓庨€氱煡 (FEAT-003)
+- [x] `PLAN-013` AudioManager 鈥?Web Audio API 鐢熸垚鎻愮ず闊?- [x] `PLAN-014` 闈欓煶鎸夐挳 鈥?鍒囨崲闈欓煶鐘舵€侊紝淇濆瓨鍒?localStorage
+- [x] `PLAN-015` NotificationManager 鈥?璇锋眰鎺堟潈 + 鍙戦€佹闈㈤€氱煡
+- [x] `PLAN-016` 瑙嗚鎻愮ず 鈥?璁℃椂缁撴潫鏃剁晫闈㈤鑹插垏鎹?+ 鎻愮ず鏂囧瓧
 
-## Phase 5: 计数显示 (FEAT-004)
-- [ ] `PLAN-017` 当前轮次进度显示（已完成数/4）
-- [ ] `PLAN-018` 累计完成总数显示
-- [ ] `PLAN-019` 每完成一个番茄钟自动更新计数（StorageManager）
-
-## Phase 6: 历史记录 (FEAT-005)
-- [ ] `PLAN-020` 今日完成数量显示
-- [ ] `PLAN-021` 历史记录列表渲染（最近 7 天，日期 + 完成数）
-- [ ] `PLAN-022` localStorage 持久化（关闭浏览器不丢失）
-
+## Phase 5: 璁℃暟鏄剧ず (FEAT-004)
+- [x] `PLAN-017` 褰撳墠杞杩涘害鏄剧ず锛堝凡瀹屾垚鏁?4锛?- [x] `PLAN-018` 绱瀹屾垚鎬绘暟鏄剧ず
+- [x] `PLAN-019` 姣忓畬鎴愪竴涓暘鑼勯挓鑷姩鏇存柊璁℃暟锛圫torageManager锛?
+## Phase 6: 鍘嗗彶璁板綍 (FEAT-005)
+- [x] `PLAN-020` 浠婃棩瀹屾垚鏁伴噺鏄剧ず
+- [x] `PLAN-021` 鍘嗗彶璁板綍鍒楄〃娓叉煋锛堟渶杩?7 澶╋紝鏃ユ湡 + 瀹屾垚鏁帮級
+- [x] `PLAN-022` localStorage 鎸佷箙鍖栵紙鍏抽棴娴忚鍣ㄤ笉涓㈠け锛?
 ## Validation Gates
-- [Phase 1] 页面在浏览器中正确渲染，样式符合简约风
-- [Phase 2] 25分钟倒计时正常运行，自动切换到5分钟休息，第4次为30分钟
-- [Phase 3] 开始/暂停/停止按钮状态正确切换，行为符合预期
-- [Phase 4] 闹铃声音正常播放，静音后无声，桌面通知在授权后正常弹出
-- [Phase 5] 计数显示正确，localStorage 持久化
-- [Phase 6] 历史记录正确显示，跨浏览器会话数据不丢失
+- [Phase 1] 椤甸潰鍦ㄦ祻瑙堝櫒涓纭覆鏌擄紝鏍峰紡绗﹀悎绠€绾﹂
+- [Phase 2] 25鍒嗛挓鍊掕鏃舵甯歌繍琛岋紝鑷姩鍒囨崲鍒?鍒嗛挓浼戞伅锛岀4娆′负30鍒嗛挓
+- [Phase 3] 寮€濮?鏆傚仠/鍋滄鎸夐挳鐘舵€佹纭垏鎹紝琛屼负绗﹀悎棰勬湡
+- [Phase 4] 闂归搩澹伴煶姝ｅ父鎾斁锛岄潤闊冲悗鏃犲０锛屾闈㈤€氱煡鍦ㄦ巿鏉冨悗姝ｅ父寮瑰嚭
+- [Phase 5] 璁℃暟鏄剧ず姝ｇ‘锛宭ocalStorage 鎸佷箙鍖?- [Phase 6] 鍘嗗彶璁板綍姝ｇ‘鏄剧ず锛岃法娴忚鍣ㄤ細璇濇暟鎹笉涓㈠け
+
