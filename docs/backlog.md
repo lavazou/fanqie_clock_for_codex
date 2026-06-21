@@ -50,7 +50,7 @@
   - Dependencies: FEAT-004
 
 ### P1 — Should Have (Next Release)
-- [ ] `FEAT-006` 自定义时长设置
+- [x] `FEAT-006` 自定义时长设置
   - User story: As a user, I want to customize the pomodoro, short break, and long break durations
   - Acceptance criteria:
     - 提供设置面板，可调整工作时长、短休息时长、长休息时长
