@@ -280,3 +280,14 @@ body {
     min-width: 60px;
   }
 }
+
+/* Alarm flash for timer display */
+.timer-display.alarm-flash {
+  animation: alarm-pulse 0.5s ease-in-out infinite;
+  color: var(--color-alarm) !important;
+}
+
+@keyframes alarm-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.02); }
+}
