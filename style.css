@@ -423,7 +423,6 @@ body {
 .btn-reset:hover {
   background-color: #95a5a6;
 }
-
 /* ========== FEAT-007: Task Tags ========== */
 .task-section {
   padding: 1rem 0;
@@ -446,84 +445,46 @@ body {
   margin-bottom: 0.75rem;
 }
 
-.task-input {
+.task-select {
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255,255,255,0.15);
   color: #e0e0e0;
-  padding: 0.4rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-radius: 6px;
-  font-size: 0.9rem;
-  width: 180px;
+  font-size: 0.95rem;
+  width: 220px;
   outline: none;
   transition: border-color 0.2s;
 }
 
-.task-input:focus { border-color: var(--color-active, #ff6b6b); }
+.task-select:focus { border-color: var(--color-active, #ff6b6b); }
 
-.task-add-btn {
-  background: var(--color-active, #ff6b6b);
-  color: #fff;
-  border: none;
+.task-clear-btn {
+  background: rgba(255,255,255,0.1);
+  color: #e0e0e0;
+  border: 1px solid rgba(255,255,255,0.2);
   border-radius: 6px;
   width: 36px;
   height: 36px;
-  font-size: 1.2rem;
+  font-size: 1rem;
   cursor: pointer;
   transition: opacity 0.2s;
 }
 
-.task-add-btn:hover { opacity: 0.85; }
+.task-clear-btn:hover { opacity: 0.7; }
 
-.task-tags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
-  margin-bottom: 0.75rem;
-  min-height: 24px;
-}
-
-.task-tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: all 0.2s;
-  background: rgba(255,255,255,0.08);
-  color: #bbb;
-  user-select: none;
-}
-
-.task-tag:hover { border-color: var(--color-active, #ff6b6b); }
-
-.task-tag.active {
-  background: var(--color-active, #ff6b6b);
-  color: #fff;
-  border-color: var(--color-active, #ff6b6b);
-}
-
-.task-tag .tag-delete {
-  margin-left: 0.3rem;
-  opacity: 0.5;
-  cursor: pointer;
-  font-size: 0.7rem;
-}
-
-.task-tag .tag-delete:hover { opacity: 1; }
-
-.task-selected {
+.task-current-display {
   font-size: 0.85rem;
   color: #999;
 }
 
 .task-current-name {
-  color: #e0e0e0;
+  color: var(--color-active, #ff6b6b);
   font-weight: 600;
   margin-left: 0.25rem;
 }
 
+/* History task grouping */
 .history-task-header {
   font-weight: 600;
   color: #e0e0e0;
@@ -535,6 +496,9 @@ body {
 
 .history-task-count {
   color: #999;
+  font-weight: 400;
+  margin-left: 0.3rem;
+}
   font-weight: 400;
   margin-left: 0.3rem;
 }

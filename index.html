@@ -31,14 +31,14 @@
     <!-- FEAT-007: Task Tags -->
     <div class="task-section">
       <div class="task-selector">
-        <label for="task-input" class="task-label">任务标签</label>
+        <label for="task-select" class="task-label">当前任务</label>
         <div class="task-input-row">
-          <input type="text" id="task-input" class="task-input" placeholder="输入任务名称...">
-          <button id="task-add-btn" class="task-add-btn" aria-label="添加任务">+</button>
+          <input type="text" id="task-select" class="task-select" placeholder="选择或输入任务..." list="task-datalist">
+          <datalist id="task-datalist"></datalist>
+          <button id="task-clear-btn" class="task-clear-btn" aria-label="清除任务">✕</button>
         </div>
-        <div id="task-tags" class="task-tags"></div>
-        <div id="task-selected" class="task-selected">
-          <span class="task-selected-label">当前任务:</span>
+        <div id="task-current-display" class="task-current-display">
+          <span class="task-current-label">当前任务:</span>
           <span id="task-current" class="task-current-name">未选择</span>
         </div>
       </div>

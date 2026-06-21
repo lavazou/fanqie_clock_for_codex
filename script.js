@@ -258,9 +258,9 @@
         totalCount: document.getElementById('total-count'),
         currentRound: document.getElementById('current-round'),
         historyList: document.getElementById('history-list'),
-        taskInput: document.getElementById('task-input'),
-        taskAddBtn: document.getElementById('task-add-btn'),
-        taskTags: document.getElementById('task-tags'),
+        taskSelect: document.getElementById('task-select'),
+        taskDatalist: document.getElementById('task-datalist'),
+        taskClearBtn: document.getElementById('task-clear-btn'),
         taskCurrent: document.getElementById('task-current')
       };
 
@@ -286,11 +286,9 @@
       this.el.settingReset.addEventListener('click', function () { self.resetSettings(); });
 
       // FEAT-007: Task events
-      this.el.taskAddBtn.addEventListener('click', function () { self.addTask(); });
-      this.el.taskInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') self.addTask();
-      });
-      this.renderTaskTags();
+      this.el.taskSelect.addEventListener('change', function () { self.selectTaskFromInput(); });
+      this.el.taskClearBtn.addEventListener('click', function () { self.clearTask(); });
+      this.renderTaskSelect();
 
       this.updateUI();
     },
@@ -588,56 +586,36 @@
     },
 
     // ========== FEAT-007: Task Tags ==========
-    addTask() {
-      var name = this.el.taskInput.value.trim();
+    selectTaskFromInput() {
+      var name = this.el.taskSelect.value.trim();
       if (!name) return;
+      // Add to tasks if new
       StorageManager.addTask(name);
-      this.el.taskInput.value = '';
-      this.renderTaskTags();
+      this.selectedTask = name;
+      this.el.taskCurrent.textContent = name;
+      this.renderTaskSelect();
+    },
+
+    clearTask() {
+      this.selectedTask = '';
+      this.el.taskSelect.value = '';
+      this.el.taskCurrent.textContent = '未选择';
     },
 
     selectTask(name) {
-      if (this.selectedTask === name) {
-        this.selectedTask = '';
-      } else {
-        this.selectedTask = name;
-      }
-      this.el.taskCurrent.textContent = this.selectedTask || '未选择';
-      this.renderTaskTags();
+      this.selectedTask = name;
+      this.el.taskSelect.value = name;
+      this.el.taskCurrent.textContent = name;
     },
 
-    deleteTask(name) {
-      StorageManager.removeTask(name);
-      if (this.selectedTask === name) {
-        this.selectedTask = '';
-        this.el.taskCurrent.textContent = '未选择';
-      }
-      this.renderTaskTags();
-      this.renderHistory();
-    },
-
-    renderTaskTags() {
+    renderTaskSelect() {
       var tasks = StorageManager.getTasks();
-      var container = this.el.taskTags;
-      container.innerHTML = '';
+      var dl = this.el.taskDatalist;
+      dl.innerHTML = '';
       for (var i = 0; i < tasks.length; i++) {
-        var self = this;
-        (function(name) {
-          var tag = document.createElement('span');
-          tag.className = 'task-tag' + (self.selectedTask === name ? ' active' : '');
-          var nameSpan = document.createElement('span');
-          nameSpan.textContent = name;
-          nameSpan.addEventListener('click', function() { self.selectTask(name); });
-          tag.appendChild(nameSpan);
-
-          var del = document.createElement('span');
-          del.className = 'tag-delete';
-          del.textContent = '×';
-          del.addEventListener('click', function() { self.deleteTask(name); });
-          tag.appendChild(del);
-
-          container.appendChild(tag);
-        })(tasks[i]);
+        var opt = document.createElement('option');
+        opt.value = tasks[i];
+        dl.appendChild(opt);
       }
     },
 
