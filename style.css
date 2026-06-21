@@ -422,81 +422,67 @@ body {
 
 .btn-reset:hover {
   background-color: #95a5a6;
-}/* ========== FEAT-007: Task Tags ========== */
+}
+/* ========== FEAT-007: Task Tags ========== */
 .task-section {
   padding: 1rem 0;
   border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
-.task-selector {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+.task-selector { text-align: center; }
+
+.task-label {
+  display: block;
+  font-size: 0.85rem;
+  color: #999;
+  margin-bottom: 0.5rem;
 }
 
-
-
-.task-input-wrapper {
-  position: relative;
-  width: 160px;
+.task-input-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .task-select {
-  width: 100%;
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255,255,255,0.15);
   color: #e0e0e0;
-  padding: 0.4rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-radius: 6px;
   font-size: 0.95rem;
+  width: 220px;
   outline: none;
-  box-sizing: border-box;
   transition: border-color 0.2s;
 }
 
 .task-select:focus { border-color: var(--color-active, #ff6b6b); }
 
-.task-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: #222;
-  border: 1px solid rgba(255,255,255,0.15);
-  border-top: none;
-  border-radius: 0 0 6px 6px;
-  max-height: 150px;
-  overflow-y: auto;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  z-index: 100;
-  display: none;
-}
-
-.task-dropdown.show { display: block; }
-
-.task-dropdown li {
-  padding: 0.4rem 0.75rem;
-  cursor: pointer;
-  color: #e0e0e0;
-  font-size: 0.9rem;
-}
-
-.task-dropdown li:hover { background: rgba(255,255,255,0.1); }
-
 .task-clear-btn {
-  background: transparent;
-  color: #999;
-  border: none;
-  font-size: 1.1rem;
+  background: rgba(255,255,255,0.1);
+  color: #e0e0e0;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
   cursor: pointer;
-  padding: 0 0.2rem;
-  transition: color 0.2s;
+  transition: opacity 0.2s;
 }
 
-.task-clear-btn:hover { color: #e0e0e0; }
+.task-clear-btn:hover { opacity: 0.7; }
+
+.task-current-display {
+  font-size: 0.85rem;
+  color: #999;
+}
+
+.task-current-name {
+  color: var(--color-active, #ff6b6b);
+  font-weight: 600;
+  margin-left: 0.25rem;
+}
 
 /* History task grouping */
 .history-task-header {
@@ -510,9 +496,6 @@ body {
 
 .history-task-count {
   color: #999;
-  font-weight: 400;
-  margin-left: 0.3rem;
-}
   font-weight: 400;
   margin-left: 0.3rem;
 }
