@@ -435,11 +435,7 @@ body {
   gap: 0.5rem;
 }
 
-.task-label {
-  font-size: 0.95rem;
-  color: #999;
-  white-space: nowrap;
-}
+
 
 .task-input-wrapper {
   position: relative;
