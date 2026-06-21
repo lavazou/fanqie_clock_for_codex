@@ -1,4 +1,4 @@
-﻿# Implementation Plan: 鐣寗鏃堕挓 (Pomodoro Timer)
+# Implementation Plan: 鐣寗鏃堕挓 (Pomodoro Timer)
 
 ## Phase 1: 鍩虹椤甸潰缁撴瀯 (index.html + style.css)
 - [x] `PLAN-001` 鍒涘缓 `index.html` 鈥?椤甸潰楠ㄦ灦锛坱imer display銆乧ontrols銆乻tats銆乭istory锛?- [x] `PLAN-002` 鍒涘缓 `style.css` 鈥?绠€绾﹂鏍峰紡锛圕SS 鍙橀噺銆佷笁鎬侀鑹诧細宸ヤ綔/浼戞伅/瀹屾垚锛?- [x] `PLAN-003` 鍒涘缓 `script.js` 鍩虹楠ㄦ灦 鈥?IIFE 鎴?module 妯″紡
@@ -35,3 +35,12 @@
 - [x] `PLAN-023` 设置面板 UI + SettingsManager + localStorage 持久化
 
 
+
+## Validation Gates
+- [Phase 7] 自定义时长可调整并持久化，新值在下一轮计时生效
+
+## Phase 8: 任务分类标签 (FEAT-007)
+- [ ] PLAN-024 任务标签输入框 + 标签选择 UI
+- [ ] PLAN-025 TaskManager — 任务列表管理 + localStorage 持久化
+- [ ] PLAN-026 番茄钟关联任务 — 完成时记录当前任务标签
+- [ ] PLAN-027 历史记录按任务分组展示
