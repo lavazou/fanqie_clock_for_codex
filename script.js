@@ -287,6 +287,12 @@
 
       // FEAT-007: Task events
       this.el.taskSelect.addEventListener('change', function () { self.selectTaskFromInput(); });
+      this.el.taskSelect.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          self.selectTaskFromInput();
+        }
+      });
       this.el.taskClearBtn.addEventListener('click', function () { self.clearTask(); });
       this.renderTaskSelect();
 
