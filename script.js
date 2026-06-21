@@ -1,10 +1,13 @@
 (function () {
   'use strict';
 
-  // ========== Constants ==========
-  var POMODORO_DURATION = 25 * 60;
-  var SHORT_BREAK_DURATION = 5 * 60;
-  var LONG_BREAK_DURATION = 30 * 60;
+  // ========== Default Constants ==========
+  var DEFAULTS = {
+    pomodoro: 25 * 60,
+    shortBreak: 5 * 60,
+    longBreak: 30 * 60
+  };
+
   var POMODOROS_PER_ROUND = 4;
 
   var PHASES = {
@@ -25,12 +28,13 @@
     alarm: '\u65f6\u95f4\u5230\uff01'
   };
 
-  // ========== StorageManager (PLAN-019, PLAN-022) ==========
+  // ========== StorageManager ==========
   var StorageManager = {
     KEYS: {
       MUTE: 'fanqie_mute',
       TOTAL: 'fanqie_total',
-      HISTORY: 'fanqie_history'
+      HISTORY: 'fanqie_history',
+      SETTINGS: 'fanqie_settings'
     },
 
     todayKey() {
@@ -83,12 +87,36 @@
       return history[today] || 0;
     },
 
-    resetHistory() {
-      localStorage.removeItem(this.KEYS.HISTORY);
+    // FEAT-006: Settings persistence
+    getSettings() {
+      var raw = localStorage.getItem(this.KEYS.SETTINGS);
+      if (!raw) return { pomodoro: DEFAULTS.pomodoro, shortBreak: DEFAULTS.shortBreak, longBreak: DEFAULTS.longBreak };
+      try {
+        var s = JSON.parse(raw);
+        return {
+          pomodoro: s.pomodoro || DEFAULTS.pomodoro,
+          shortBreak: s.shortBreak || DEFAULTS.shortBreak,
+          longBreak: s.longBreak || DEFAULTS.longBreak
+        };
+      } catch (e) {
+        return { pomodoro: DEFAULTS.pomodoro, shortBreak: DEFAULTS.shortBreak, longBreak: DEFAULTS.longBreak };
+      }
+    },
+
+    saveSettings(settings) {
+      localStorage.setItem(this.KEYS.SETTINGS, JSON.stringify({
+        pomodoro: settings.pomodoro,
+        shortBreak: settings.shortBreak,
+        longBreak: settings.longBreak
+      }));
+    },
+
+    resetSettings() {
+      localStorage.removeItem(this.KEYS.SETTINGS);
     }
   };
 
-  // ========== AudioManager (PLAN-013) ==========
+  // ========== AudioManager ==========
   var AudioManager = {
     ctx: null,
 
@@ -120,7 +148,7 @@
     }
   };
 
-  // ========== NotificationManager (PLAN-015) ==========
+  // ========== NotificationManager ==========
   var NotificationManager = {
     permission: 'default',
 
@@ -151,7 +179,7 @@
   // ========== Timer Engine + State Machine ==========
   var Timer = {
     state: PHASES.IDLE,
-    remaining: POMODORO_DURATION,
+    remaining: 0,
     pomodorosInRound: 0,
     intervalId: null,
     endTime: null,
@@ -159,8 +187,12 @@
     alarmActive: false,
 
     el: {},
+    _settings: null,
 
     init() {
+      this._settings = StorageManager.getSettings();
+      this.remaining = this._settings.pomodoro;
+
       this.el = {
         display: document.getElementById('timer-display'),
         phaseLabel: document.getElementById('phase-label'),
@@ -169,6 +201,14 @@
         pauseBtn: document.getElementById('pause-btn'),
         stopBtn: document.getElementById('stop-btn'),
         muteBtn: document.getElementById('mute-btn'),
+        settingsBtn: document.getElementById('settings-btn'),
+        settingsOverlay: document.getElementById('settings-overlay'),
+        settingsClose: document.getElementById('settings-close'),
+        settingPomodoro: document.getElementById('setting-pomodoro'),
+        settingShortBreak: document.getElementById('setting-short-break'),
+        settingLongBreak: document.getElementById('setting-long-break'),
+        settingSave: document.getElementById('setting-save'),
+        settingReset: document.getElementById('setting-reset'),
         todayCount: document.getElementById('today-count'),
         totalCount: document.getElementById('total-count'),
         currentRound: document.getElementById('current-round'),
@@ -179,12 +219,22 @@
       this.updateMuteIcon();
       this.updateStats();
       this.renderHistory();
+      this.updateDisplay();
 
       var self = this;
       this.el.startBtn.addEventListener('click', function () { self.start(); });
       this.el.pauseBtn.addEventListener('click', function () { self.pause(); });
       this.el.stopBtn.addEventListener('click', function () { self.stop(); });
       this.el.muteBtn.addEventListener('click', function () { self.toggleMute(); });
+
+      // FEAT-006: Settings panel events
+      this.el.settingsBtn.addEventListener('click', function () { self.openSettings(); });
+      this.el.settingsClose.addEventListener('click', function () { self.closeSettings(); });
+      this.el.settingsOverlay.addEventListener('click', function (e) {
+        if (e.target === self.el.settingsOverlay) self.closeSettings();
+      });
+      this.el.settingSave.addEventListener('click', function () { self.saveSettings(); });
+      this.el.settingReset.addEventListener('click', function () { self.resetSettings(); });
 
       this.updateUI();
     },
@@ -233,7 +283,8 @@
       this.endTime = null;
       this._pendingPhase = null;
       this.state = PHASES.IDLE;
-      this.remaining = POMODORO_DURATION;
+      this._settings = StorageManager.getSettings();
+      this.remaining = this._settings.pomodoro;
       this.pomodorosInRound = 0;
       this.updateUI();
     },
@@ -311,16 +362,17 @@
 
     enterPhase(phase) {
       this.state = phase;
+      this._settings = StorageManager.getSettings();
 
       switch (phase) {
         case PHASES.POMODORO:
-          this.remaining = POMODORO_DURATION;
+          this.remaining = this._settings.pomodoro;
           break;
         case PHASES.SHORT_BREAK:
-          this.remaining = SHORT_BREAK_DURATION;
+          this.remaining = this._settings.shortBreak;
           break;
         case PHASES.LONG_BREAK:
-          this.remaining = LONG_BREAK_DURATION;
+          this.remaining = this._settings.longBreak;
           break;
       }
 
@@ -452,6 +504,62 @@
     formatDate(dateStr) {
       var parts = dateStr.split('-');
       return parts[0] + '/' + parts[1] + '/' + parts[2];
+    },
+
+    // ========== FEAT-006: Settings ==========
+    openSettings() {
+      var s = StorageManager.getSettings();
+      this.el.settingPomodoro.value = Math.round(s.pomodoro / 60);
+      this.el.settingShortBreak.value = Math.round(s.shortBreak / 60);
+      this.el.settingLongBreak.value = Math.round(s.longBreak / 60);
+      this.el.settingsOverlay.hidden = false;
+    },
+
+    closeSettings() {
+      this.el.settingsOverlay.hidden = true;
+    },
+
+    saveSettings() {
+      var pomodoroMin = parseInt(this.el.settingPomodoro.value, 10);
+      var shortMin = parseInt(this.el.settingShortBreak.value, 10);
+      var longMin = parseInt(this.el.settingLongBreak.value, 10);
+
+      // Validation
+      if (isNaN(pomodoroMin) || pomodoroMin < 1 || pomodoroMin > 90) pomodoroMin = 25;
+      if (isNaN(shortMin) || shortMin < 1 || shortMin > 30) shortMin = 5;
+      if (isNaN(longMin) || longMin < 1 || longMin > 60) longMin = 30;
+
+      var settings = {
+        pomodoro: pomodoroMin * 60,
+        shortBreak: shortMin * 60,
+        longBreak: longMin * 60
+      };
+
+      StorageManager.saveSettings(settings);
+      this._settings = settings;
+
+      // If idle, update display immediately
+      if (this.state === PHASES.IDLE) {
+        this.remaining = settings.pomodoro;
+        this.updateDisplay();
+      }
+
+      this.closeSettings();
+    },
+
+    resetSettings() {
+      StorageManager.resetSettings();
+      this._settings = StorageManager.getSettings();
+      this.el.settingPomodoro.value = 25;
+      this.el.settingShortBreak.value = 5;
+      this.el.settingLongBreak.value = 30;
+
+      if (this.state === PHASES.IDLE) {
+        this.remaining = this._settings.pomodoro;
+        this.updateDisplay();
+      }
+
+      this.closeSettings();
     }
   };
 

@@ -30,3 +30,7 @@
 - [Phase 4] 闂归搩澹伴煶姝ｅ父鎾斁锛岄潤闊冲悗鏃犲０锛屾闈㈤€氱煡鍦ㄦ巿鏉冨悗姝ｅ父寮瑰嚭
 - [Phase 5] 璁℃暟鏄剧ず姝ｇ‘锛宭ocalStorage 鎸佷箙鍖?- [Phase 6] 鍘嗗彶璁板綍姝ｇ‘鏄剧ず锛岃法娴忚鍣ㄤ細璇濇暟鎹笉涓㈠け
 
+
+## Phase 7: 自定义时长 (FEAT-006)
+- [ ] `PLAN-023` 设置面板 UI + SettingsManager + localStorage 持久化
+
