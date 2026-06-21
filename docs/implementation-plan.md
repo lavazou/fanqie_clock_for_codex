@@ -7,7 +7,7 @@
 
 ## Phase 2: 核心计时器 (FEAT-001)
 - [x] `PLAN-004` 实现 TimerEngine — Date 时间戳差值计算倒计时
-- [ ] `PLAN-005` 实现 StateMachine — idle → pomodoro → alarm → break → long_break 状态流转
+- [x] `PLAN-005` 实现 StateMachine — idle → pomodoro → alarm → break → long_break 状态流转
 - [ ] `PLAN-006` UI 绑定 — 倒计时数字每秒更新
 - [ ] `PLAN-007` 轮次进度显示（如 2/4）
 - [ ] `PLAN-008` 自动进入下一阶段（番茄钟 → 短休息 → 番茄钟 → ... → 长休息）
