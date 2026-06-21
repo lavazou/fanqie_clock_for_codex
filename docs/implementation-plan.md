@@ -37,10 +37,11 @@
 
 
 ## Validation Gates
+- [Phase 8] 任务标签UI正确渲染，任务可创建/选择/删除，历史按任务分组展示
 - [Phase 7] 自定义时长可调整并持久化，新值在下一轮计时生效
 
 ## Phase 8: 任务分类标签 (FEAT-007)
-- [ ] PLAN-024 任务标签输入框 + 标签选择 UI
-- [ ] PLAN-025 TaskManager — 任务列表管理 + localStorage 持久化
-- [ ] PLAN-026 番茄钟关联任务 — 完成时记录当前任务标签
-- [ ] PLAN-027 历史记录按任务分组展示
+- [x] PLAN-024 任务标签输入框 + 标签选择 UI
+- [x] PLAN-025 TaskManager — 任务列表管理 + localStorage 持久化
+- [x] PLAN-026 番茄钟关联任务 — 完成时记录当前任务标签
+- [x] PLAN-027 历史记录按任务分组展示

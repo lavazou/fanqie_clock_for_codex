@@ -34,7 +34,9 @@
       MUTE: 'fanqie_mute',
       TOTAL: 'fanqie_total',
       HISTORY: 'fanqie_history',
-      SETTINGS: 'fanqie_settings'
+      SETTINGS: 'fanqie_settings',
+      TASKS: 'fanqie_tasks',
+      TASK_HISTORY: 'fanqie_task_history'
     },
 
     todayKey() {
@@ -113,7 +115,49 @@
 
     resetSettings() {
       localStorage.removeItem(this.KEYS.SETTINGS);
-    }
+    },
+    // FEAT-007: Task management
+    getTasks() {
+      var raw = localStorage.getItem(this.KEYS.TASKS);
+      if (!raw) return [];
+      try { return JSON.parse(raw); } catch (e) { return []; }
+    },
+    saveTasks(tasks) {
+      localStorage.setItem(this.KEYS.TASKS, JSON.stringify(tasks));
+    },
+    addTask(name) {
+      var tasks = this.getTasks();
+      if (tasks.indexOf(name) === -1) {
+        tasks.push(name);
+        this.saveTasks(tasks);
+      }
+      return tasks;
+    },
+    removeTask(name) {
+      var tasks = this.getTasks().filter(function(t) { return t !== name; });
+      this.saveTasks(tasks);
+      var th = this.getTaskHistory();
+      delete th[name];
+      this.saveTaskHistory(th);
+      return tasks;
+    },
+    getTaskHistory() {
+      var raw = localStorage.getItem(this.KEYS.TASK_HISTORY);
+      if (!raw) return {};
+      try { return JSON.parse(raw); } catch (e) { return {}; }
+    },
+    saveTaskHistory(th) {
+      localStorage.setItem(this.KEYS.TASK_HISTORY, JSON.stringify(th));
+    },
+    addPomodoroToTask(taskName) {
+      var th = this.getTaskHistory();
+      var today = this.todayKey();
+      if (!th[taskName]) th[taskName] = {};
+      th[taskName][today] = (th[taskName][today] || 0) + 1;
+      this.saveTaskHistory(th);
+    },
+
+
   };
 
   // ========== AudioManager ==========
@@ -185,6 +229,7 @@
     endTime: null,
     _pendingPhase: null,
     alarmActive: false,
+    selectedTask: '',
 
     el: {},
     _settings: null,
@@ -212,7 +257,11 @@
         todayCount: document.getElementById('today-count'),
         totalCount: document.getElementById('total-count'),
         currentRound: document.getElementById('current-round'),
-        historyList: document.getElementById('history-list')
+        historyList: document.getElementById('history-list'),
+        taskInput: document.getElementById('task-input'),
+        taskAddBtn: document.getElementById('task-add-btn'),
+        taskTags: document.getElementById('task-tags'),
+        taskCurrent: document.getElementById('task-current')
       };
 
       NotificationManager.init();
@@ -235,6 +284,13 @@
       });
       this.el.settingSave.addEventListener('click', function () { self.saveSettings(); });
       this.el.settingReset.addEventListener('click', function () { self.resetSettings(); });
+
+      // FEAT-007: Task events
+      this.el.taskAddBtn.addEventListener('click', function () { self.addTask(); });
+      this.el.taskInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') self.addTask();
+      });
+      this.renderTaskTags();
 
       this.updateUI();
     },
@@ -315,6 +371,9 @@
         this.pomodorosInRound++;
         StorageManager.incrementTotal();
         StorageManager.addPomodoroToday();
+        if (this.selectedTask) {
+          StorageManager.addPomodoroToTask(this.selectedTask);
+        }
         this.updateStats();
         this.renderHistory();
         this.triggerAlarm('\u756a\u8304\u949f\u5b8c\u6210\uff01');
@@ -468,42 +527,124 @@
     },
 
     renderHistory() {
-      var history = StorageManager.getHistory();
-      var keys = Object.keys(history).sort().reverse();
+      var tasks = StorageManager.getTasks();
+      var th = StorageManager.getTaskHistory();
       var list = this.el.historyList;
 
-      if (keys.length === 0) {
-        list.innerHTML = '<p class="history-empty">\u6682\u65e0\u8bb0\u5f55</p>';
+      var hasAnyData = false;
+      for (var t = 0; t < tasks.length; t++) {
+        if (th[tasks[t]]) hasAnyData = true;
+      }
+
+      if (!hasAnyData) {
+        list.innerHTML = '<p class="history-empty">暂无记录</p>';
         return;
       }
 
-      var recentKeys = keys.slice(0, 7);
       list.innerHTML = '';
-      for (var i = 0; i < recentKeys.length; i++) {
-        var date = recentKeys[i];
-        var count = history[date];
-        var dateLabel = this.formatDate(date);
+      for (var ti = 0; ti < tasks.length; ti++) {
+        var taskName = tasks[ti];
+        var taskData = th[taskName] || {};
+        var dates = Object.keys(taskData).sort().reverse().slice(0, 7);
+        if (dates.length === 0) continue;
 
-        var item = document.createElement('div');
-        item.className = 'history-item';
+        var header = document.createElement('div');
+        header.className = 'history-task-header';
+        var totalForTask = 0;
+        for (var dk = 0; dk < dates.length; dk++) totalForTask += taskData[dates[dk]];
+        header.innerHTML = this.escapeHtml(taskName) + '<span class="history-task-count">(' + totalForTask + ' 个番茄)</span>';
+        list.appendChild(header);
 
-        var dateSpan = document.createElement('span');
-        dateSpan.className = 'history-date';
-        dateSpan.textContent = dateLabel;
+        for (var di = 0; di < dates.length; di++) {
+          var date = dates[di];
+          var count = taskData[date];
+          var dateLabel = this.formatDate(date);
 
-        var countSpan = document.createElement('span');
-        countSpan.className = 'history-count';
-        countSpan.textContent = count + ' \u4e2a\u756a\u8304';
+          var item = document.createElement('div');
+          item.className = 'history-item';
 
-        item.appendChild(dateSpan);
-        item.appendChild(countSpan);
-        list.appendChild(item);
+          var dateSpan = document.createElement('span');
+          dateSpan.className = 'history-date';
+          dateSpan.textContent = dateLabel;
+
+          var countSpan = document.createElement('span');
+          countSpan.className = 'history-count';
+          countSpan.textContent = count + ' 个番茄';
+
+          item.appendChild(dateSpan);
+          item.appendChild(countSpan);
+          list.appendChild(item);
+        }
+      }
+
+      if (list.children.length === 0) {
+        list.innerHTML = '<p class="history-empty">暂无记录</p>';
       }
     },
 
     formatDate(dateStr) {
       var parts = dateStr.split('-');
       return parts[0] + '/' + parts[1] + '/' + parts[2];
+    },
+
+    // ========== FEAT-007: Task Tags ==========
+    addTask() {
+      var name = this.el.taskInput.value.trim();
+      if (!name) return;
+      StorageManager.addTask(name);
+      this.el.taskInput.value = '';
+      this.renderTaskTags();
+    },
+
+    selectTask(name) {
+      if (this.selectedTask === name) {
+        this.selectedTask = '';
+      } else {
+        this.selectedTask = name;
+      }
+      this.el.taskCurrent.textContent = this.selectedTask || '未选择';
+      this.renderTaskTags();
+    },
+
+    deleteTask(name) {
+      StorageManager.removeTask(name);
+      if (this.selectedTask === name) {
+        this.selectedTask = '';
+        this.el.taskCurrent.textContent = '未选择';
+      }
+      this.renderTaskTags();
+      this.renderHistory();
+    },
+
+    renderTaskTags() {
+      var tasks = StorageManager.getTasks();
+      var container = this.el.taskTags;
+      container.innerHTML = '';
+      for (var i = 0; i < tasks.length; i++) {
+        var self = this;
+        (function(name) {
+          var tag = document.createElement('span');
+          tag.className = 'task-tag' + (self.selectedTask === name ? ' active' : '');
+          var nameSpan = document.createElement('span');
+          nameSpan.textContent = name;
+          nameSpan.addEventListener('click', function() { self.selectTask(name); });
+          tag.appendChild(nameSpan);
+
+          var del = document.createElement('span');
+          del.className = 'tag-delete';
+          del.textContent = '×';
+          del.addEventListener('click', function() { self.deleteTask(name); });
+          tag.appendChild(del);
+
+          container.appendChild(tag);
+        })(tasks[i]);
+      }
+    },
+
+    escapeHtml(text) {
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(text));
+      return div.innerHTML;
     },
 
     // ========== FEAT-006: Settings ==========
