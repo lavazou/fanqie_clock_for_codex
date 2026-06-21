@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   'use strict';
 
   // ========== Constants ==========
@@ -17,12 +17,12 @@
   };
 
   var PHASE_LABELS = {
-    idle: '准备工作',
-    pomodoro: '专注时间',
-    short_break: '短休息',
-    long_break: '长休息',
-    pause: '暂停',
-    alarm: '时间到！'
+    idle: '\u51c6\u5907\u5de5\u4f5c',
+    pomodoro: '\u4e13\u6ce8\u65f6\u95f4',
+    short_break: '\u77ed\u4f11\u606f',
+    long_break: '\u957f\u4f11\u606f',
+    pause: '\u6682\u505c',
+    alarm: '\u65f6\u95f4\u5230\uff01'
   };
 
   // ========== StorageManager (PLAN-019, PLAN-022) ==========
@@ -30,8 +30,7 @@
     KEYS: {
       MUTE: 'fanqie_mute',
       TOTAL: 'fanqie_total',
-      HISTORY: 'fanqie_history',
-      TODAY_DATE: 'fanqie_today_date'
+      HISTORY: 'fanqie_history'
     },
 
     todayKey() {
@@ -117,9 +116,7 @@
         gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
         oscillator.start(ctx.currentTime);
         oscillator.stop(ctx.currentTime + 0.8);
-      } catch (e) {
-        // Audio not available, continue silently
-      }
+      } catch (e) {}
     }
   };
 
@@ -146,11 +143,7 @@
 
     send(title, body) {
       if (this.permission === 'granted') {
-        try {
-          new Notification(title, { body: body, icon: '' });
-        } catch (e) {
-          // Notification failed, visual feedback is fallback
-        }
+        try { new Notification(title, { body: body }); } catch (e) {}
       }
     }
   };
@@ -161,10 +154,10 @@
     remaining: POMODORO_DURATION,
     pomodorosInRound: 0,
     intervalId: null,
-    lastTick: null,
+    endTime: null,
     _pendingPhase: null,
+    alarmActive: false,
 
-    // DOM elements
     el: {},
 
     init() {
@@ -182,13 +175,11 @@
         historyList: document.getElementById('history-list')
       };
 
-      // Initialize from storage
       NotificationManager.init();
       this.updateMuteIcon();
       this.updateStats();
       this.renderHistory();
 
-      // Bind events
       var self = this;
       this.el.startBtn.addEventListener('click', function () { self.start(); });
       this.el.pauseBtn.addEventListener('click', function () { self.pause(); });
@@ -199,13 +190,10 @@
     },
 
     // ---- Timer Control ----
-
     start() {
-      // Request notification permission on first user interaction
       if (NotificationManager.permission === 'default') {
         NotificationManager.request();
       }
-      // Initialize AudioContext on first user interaction
       if (!AudioManager.ctx) {
         AudioManager.getCtx();
       }
@@ -217,14 +205,13 @@
       }
     },
 
-    // PLAN-010: Pause
     pause() {
       if (this.state !== PHASES.POMODORO && this.state !== PHASES.SHORT_BREAK && this.state !== PHASES.LONG_BREAK) {
         return;
       }
       clearInterval(this.intervalId);
       this.intervalId = null;
-      this.lastTick = null;
+      this.endTime = null;
       this._pendingPhase = this.state;
       this.state = PHASES.PAUSE;
       this.updateUI();
@@ -233,18 +220,17 @@
     resume() {
       this.state = this._pendingPhase;
       this._pendingPhase = null;
-      this.lastTick = Date.now();
+      this.endTime = Date.now() + this.remaining * 1000;
       this.tick();
       var self = this;
       this.intervalId = setInterval(function () { self.tick(); }, 250);
       this.updateUI();
     },
 
-    // PLAN-011: Stop and reset
     stop() {
       clearInterval(this.intervalId);
       this.intervalId = null;
-      this.lastTick = null;
+      this.endTime = null;
       this._pendingPhase = null;
       this.state = PHASES.IDLE;
       this.remaining = POMODORO_DURATION;
@@ -254,11 +240,11 @@
 
     // ---- Core Tick ----
     tick() {
-      if (!this.lastTick) return;
+      if (!this.endTime) return;
+
       var now = Date.now();
-      var elapsed = Math.floor((now - this.lastTick) / 1000);
-      this.lastTick = now;
-      this.remaining -= elapsed;
+      this.remaining = Math.max(0, Math.ceil((this.endTime - now) / 1000));
+
       if (this.remaining <= 0) {
         this.remaining = 0;
         this.updateDisplay();
@@ -272,21 +258,16 @@
     onTimeUp() {
       clearInterval(this.intervalId);
       this.intervalId = null;
-      this.lastTick = null;
+      this.endTime = null;
 
-      // Trigger alarm phase
       if (this.state === PHASES.POMODORO) {
-        // Record completion
         this.pomodorosInRound++;
         StorageManager.incrementTotal();
         StorageManager.addPomodoroToday();
         this.updateStats();
         this.renderHistory();
+        this.triggerAlarm('\u756a\u8304\u949f\u5b8c\u6210\uff01');
 
-        // Alarm: sound + notification + visual
-        this.triggerAlarm('番茄钟完成！');
-
-        // Auto-enter break after alarm
         var self = this;
         setTimeout(function () {
           self.clearAlarm();
@@ -298,7 +279,7 @@
           }
         }, 2000);
       } else if (this.state === PHASES.SHORT_BREAK || this.state === PHASES.LONG_BREAK) {
-        this.triggerAlarm('休息结束！');
+        this.triggerAlarm('\u4f11\u606f\u7ed3\u675f\uff01');
         var self = this;
         setTimeout(function () {
           self.clearAlarm();
@@ -307,24 +288,18 @@
       }
     },
 
-    // ---- Alarm / Visual Feedback (PLAN-013~016) ----
-    alarmActive: false,
-
+    // ---- Alarm / Visual Feedback ----
     triggerAlarm(message) {
       this.state = PHASES.ALARM;
       this.alarmActive = true;
-
-      // Audio
       AudioManager.play();
 
-      // Visual: flash color
       var root = document.documentElement;
       root.style.setProperty('--color-active', 'var(--color-alarm)');
       this.el.phaseLabel.textContent = message;
       this.el.display.classList.add('alarm-flash');
 
-      // Notification
-      NotificationManager.send('番茄时钟', message);
+      NotificationManager.send('\u756a\u8304\u65f6\u949f', message);
     },
 
     clearAlarm() {
@@ -332,14 +307,10 @@
       this.el.display.classList.remove('alarm-flash');
     },
 
-    // ---- Phase Transitions ----
-    advancePhase() {
-      // handled in onTimeUp
-    },
+    advancePhase() {},
 
     enterPhase(phase) {
       this.state = phase;
-      this.lastTick = Date.now();
 
       switch (phase) {
         case PHASES.POMODORO:
@@ -353,6 +324,7 @@
           break;
       }
 
+      this.endTime = Date.now() + this.remaining * 1000;
       this.tick();
       var self = this;
       this.intervalId = setInterval(function () { self.tick(); }, 250);
@@ -366,11 +338,8 @@
       this.el.display.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     },
 
-    // PLAN-012: Button state management
     updateUI() {
       this.updateDisplay();
-
-      var displayState = this.state === PHASES.ALARM ? PHASES.IDLE : this.state;
       this.el.phaseLabel.textContent = PHASE_LABELS[this.state] || PHASE_LABELS[PHASES.IDLE];
 
       var roundText = this.pomodorosInRound + ' / ' + POMODOROS_PER_ROUND;
@@ -379,7 +348,6 @@
         this.el.currentRound.textContent = roundText;
       }
 
-      // Button states
       switch (this.state) {
         case PHASES.IDLE:
           this.el.startBtn.hidden = false;
@@ -395,7 +363,7 @@
           break;
         case PHASES.PAUSE:
           this.el.startBtn.hidden = false;
-          this.el.startBtn.textContent = '继续';
+          this.el.startBtn.textContent = '\u7ee7\u7eed';
           this.el.pauseBtn.hidden = true;
           this.el.stopBtn.hidden = false;
           break;
@@ -406,7 +374,6 @@
           break;
       }
 
-      // If not alarm, update active color
       if (!this.alarmActive) {
         this.updateActiveColor();
       }
@@ -431,7 +398,6 @@
       }
     },
 
-    // PLAN-014: Mute toggle
     toggleMute() {
       var muted = !StorageManager.getMuted();
       StorageManager.setMuted(muted);
@@ -439,10 +405,9 @@
     },
 
     updateMuteIcon() {
-      this.el.muteBtn.textContent = StorageManager.getMuted() ? '🔇' : '🔔';
+      this.el.muteBtn.textContent = StorageManager.getMuted() ? '\U0001f507' : '\U0001f514';
     },
 
-    // PLAN-017~018, PLAN-020: Stats update
     updateStats() {
       var todayCount = StorageManager.getTodayCount();
       var totalCount = StorageManager.getTotal();
@@ -450,27 +415,38 @@
       this.el.totalCount.textContent = totalCount;
     },
 
-    // PLAN-021: History rendering
     renderHistory() {
       var history = StorageManager.getHistory();
       var keys = Object.keys(history).sort().reverse();
       var list = this.el.historyList;
 
       if (keys.length === 0) {
-        list.innerHTML = '<p class="history-empty">暂无记录</p>';
+        list.innerHTML = '<p class="history-empty">\u6682\u65e0\u8bb0\u5f55</p>';
         return;
       }
 
-      // Show last 7 days
       var recentKeys = keys.slice(0, 7);
-      var html = '';
+      list.innerHTML = '';
       for (var i = 0; i < recentKeys.length; i++) {
         var date = recentKeys[i];
         var count = history[date];
         var dateLabel = this.formatDate(date);
-        html += '<div class="history-item"><span class="history-date">' + dateLabel + '</span><span class="history-count">' + count + ' 个番茄</span></div>';
+
+        var item = document.createElement('div');
+        item.className = 'history-item';
+
+        var dateSpan = document.createElement('span');
+        dateSpan.className = 'history-date';
+        dateSpan.textContent = dateLabel;
+
+        var countSpan = document.createElement('span');
+        countSpan.className = 'history-count';
+        countSpan.textContent = count + ' \u4e2a\u756a\u8304';
+
+        item.appendChild(dateSpan);
+        item.appendChild(countSpan);
+        list.appendChild(item);
       }
-      list.innerHTML = html;
     },
 
     formatDate(dateStr) {
@@ -479,10 +455,11 @@
     }
   };
 
-  // Initialize on DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { Timer.init(); });
   } else {
     Timer.init();
   }
+
+  window.Timer = Timer;
 })();

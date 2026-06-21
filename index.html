@@ -3,47 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>����ʱ��</title>
+  <title>番茄时钟</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="container">
     <header class="header">
-      <h1 class="title">����ʱ��</h1>
-      <button id="mute-btn" class="mute-btn" aria-label="�л�����">??</button>
+      <h1 class="title">番茄时钟</h1>
+      <button id="mute-btn" class="mute-btn" aria-label="切换静音">🔔</button>
     </header>
 
     <div class="timer-section">
-      <div id="phase-label" class="phase-label">׼������</div>
+      <div id="phase-label" class="phase-label">准备工作</div>
       <div id="timer-display" class="timer-display">25:00</div>
       <div id="round-progress" class="round-progress">0 / 4</div>
     </div>
 
     <div class="controls-section">
-      <button id="start-btn" class="btn btn-start">��ʼ</button>
-      <button id="pause-btn" class="btn btn-pause" hidden>��ͣ</button>
-      <button id="stop-btn" class="btn btn-stop" hidden>ֹͣ</button>
+      <button id="start-btn" class="btn btn-start">开始</button>
+      <button id="pause-btn" class="btn btn-pause" hidden>暂停</button>
+      <button id="stop-btn" class="btn btn-stop" hidden>停止</button>
     </div>
 
     <div class="stats-section">
       <div class="stat">
-        <span class="stat-label">�������</span>
+        <span class="stat-label">今日完成</span>
         <span id="today-count" class="stat-value">0</span>
       </div>
       <div class="stat">
-        <span class="stat-label">�ۼ����</span>
+        <span class="stat-label">累计完成</span>
         <span id="total-count" class="stat-value">0</span>
       </div>
       <div class="stat">
-        <span class="stat-label">��ǰ�ִ�</span>
+        <span class="stat-label">当前轮次</span>
         <span id="current-round" class="stat-value">0 / 4</span>
       </div>
     </div>
 
     <div class="history-section">
-      <h2 class="history-title">��ʷ��¼</h2>
+      <h2 class="history-title">历史记录</h2>
       <div id="history-list" class="history-list">
-        <p class="history-empty">���޼�¼</p>
+        <p class="history-empty">暂无记录</p>
       </div>
     </div>
   </div>
