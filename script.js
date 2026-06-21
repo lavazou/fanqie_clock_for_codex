@@ -259,9 +259,8 @@
         currentRound: document.getElementById('current-round'),
         historyList: document.getElementById('history-list'),
         taskSelect: document.getElementById('task-select'),
-        taskDatalist: document.getElementById('task-datalist'),
-        taskClearBtn: document.getElementById('task-clear-btn'),
-        taskCurrent: document.getElementById('task-current')
+        taskDropdown: document.getElementById('task-dropdown'),
+        taskClearBtn: document.getElementById('task-clear-btn')
       };
 
       NotificationManager.init();
@@ -286,9 +285,32 @@
       this.el.settingReset.addEventListener('click', function () { self.resetSettings(); });
 
       // FEAT-007: Task events
-      this.el.taskSelect.addEventListener('change', function () { self.selectTaskFromInput(); });
+      var self = this;
+      this.el.taskSelect.addEventListener('focus', function () {
+        self.renderTaskDropdown(this.value);
+      });
+      this.el.taskSelect.addEventListener('input', function () {
+        self.renderTaskDropdown(this.value);
+      });
+      this.el.taskSelect.addEventListener('blur', function () {
+        setTimeout(function() {
+          self.el.taskDropdown.classList.remove('show');
+        }, 200);
+      });
       this.el.taskClearBtn.addEventListener('click', function () { self.clearTask(); });
-      this.renderTaskSelect();
+      this.el.taskSelect.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          var name = self.el.taskSelect.value.trim();
+          if (name) {
+            StorageManager.addTask(name);
+            self.selectedTask = name;
+            self.el.taskDropdown.classList.remove('show');
+            self.el.taskSelect.blur();
+          }
+        }
+      });
+      this.renderTaskDropdown('');
+
 
       this.updateUI();
     },
@@ -586,37 +608,48 @@
     },
 
     // ========== FEAT-007: Task Tags ==========
-    selectTaskFromInput() {
-      var name = this.el.taskSelect.value.trim();
-      if (!name) return;
-      // Add to tasks if new
+    selectTaskFromDropdown(name) {
+      this.el.taskSelect.value = name;
       StorageManager.addTask(name);
       this.selectedTask = name;
-      this.el.taskCurrent.textContent = name;
-      this.renderTaskSelect();
+      this.el.taskDropdown.classList.remove('show');
+      this.el.taskSelect.blur();
     },
 
     clearTask() {
       this.selectedTask = '';
       this.el.taskSelect.value = '';
-      this.el.taskCurrent.textContent = '未选择';
     },
 
-    selectTask(name) {
-      this.selectedTask = name;
-      this.el.taskSelect.value = name;
-      this.el.taskCurrent.textContent = name;
-    },
-
-    renderTaskSelect() {
+    renderTaskDropdown(filter) {
       var tasks = StorageManager.getTasks();
-      var dl = this.el.taskDatalist;
+      var dl = this.el.taskDropdown;
       dl.innerHTML = '';
-      for (var i = 0; i < tasks.length; i++) {
-        var opt = document.createElement('option');
-        opt.value = tasks[i];
-        dl.appendChild(opt);
+      
+      var filteredTasks = tasks;
+      if (filter) {
+        var lowerFilter = filter.toLowerCase();
+        filteredTasks = tasks.filter(function(t) { return t.toLowerCase().includes(lowerFilter); });
       }
+      
+      if (filteredTasks.length === 0) {
+        dl.classList.remove('show');
+        return;
+      }
+
+      for (var i = 0; i < filteredTasks.length; i++) {
+        var self = this;
+        (function(name) {
+          var li = document.createElement('li');
+          li.textContent = name;
+          li.addEventListener('mousedown', function() {
+            self.selectTaskFromDropdown(name);
+          });
+          dl.appendChild(li);
+        })(filteredTasks[i]);
+      }
+      dl.classList.add('show');
+    }
     },
 
     escapeHtml(text) {
