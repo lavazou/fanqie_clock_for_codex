@@ -34,3 +34,4 @@
 ## Phase 7: 自定义时长 (FEAT-006)
 - [ ] `PLAN-023` 设置面板 UI + SettingsManager + localStorage 持久化
 
+

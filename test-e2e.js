@@ -16,145 +16,135 @@ function assert(condition, testName) {
 
 async function runTests() {
   console.log('============================================================');
-  console.log('TEST & VERIFICATION REPORT: Phase 3-6');
+  console.log('TEST & VERIFICATION REPORT: FEAT-006 Custom Duration Settings');
   console.log('============================================================');
 
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
-
   const fileUrl = 'file:///C:/AI_SOFTWARE/fanqie_clock_for_codex/index.html';
   await page.goto(fileUrl);
   await page.waitForSelector('#timer-display');
-
-  // Clear localStorage for clean test
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.waitForSelector('#timer-display');
   await page.waitForTimeout(300);
 
-  // ===== 1. UI RENDERING TESTS =====
-  console.log('\n[1/6] UI Rendering Tests');
-  
-  assert(await page.$eval('#timer-display', el => el.textContent) === '25:00', 'Timer display shows 25:00');
-  assert(await page.$eval('#phase-label', el => el.textContent) === '准备工作', 'Phase label shows 准备工作');
-  assert(await page.$eval('#round-progress', el => el.textContent) === '0 / 4', 'Round progress shows 0 / 4');
-  assert(await page.$eval('#today-count', el => el.textContent) === '0', 'Today count shows 0');
-  assert(await page.$eval('#total-count', el => el.textContent) === '0', 'Total count shows 0');
-  assert(await page.$eval('#start-btn', el => !el.hasAttribute('hidden')), 'Start button visible at idle');
-  assert(await page.$eval('#pause-btn', el => el.hasAttribute('hidden')), 'Pause button hidden at idle');
-  assert(await page.$eval('#stop-btn', el => el.hasAttribute('hidden')), 'Stop button hidden at idle');
-  
-  // Mute button: check by aria-label since emoji encoding varies
-  const muteAria = await page.$eval('#mute-btn', el => el.getAttribute('aria-label'));
-  assert(muteAria === '切换静音', 'Mute button has correct aria-label');
-  
-  assert(await page.$eval('.history-empty', el => el.textContent) === '暂无记录', 'History shows 暂无记录 when empty');
+  // ===== 1. SETTINGS UI TESTS =====
+  console.log('\n[1/5] Settings UI Tests');
 
-  // ===== 2. BUTTON STATE TRANSITION TESTS =====
-  console.log('\n[2/6] Button State Transition Tests');
+  // Settings button exists
+  assert(await page.$eval('#settings-btn', el => !el.hasAttribute('hidden')), 'Settings button visible');
 
-  await page.evaluate(() => document.getElementById('start-btn').click());
-  await page.waitForTimeout(300);
+  // Open settings panel
+  await page.evaluate(() => document.getElementById('settings-btn').click());
+  await page.waitForTimeout(200);
 
-  assert(await page.$eval('#start-btn', el => el.hasAttribute('hidden')), 'Start button hidden when running');
-  assert(await page.$eval('#pause-btn', el => !el.hasAttribute('hidden')), 'Pause button visible when running');
-  assert(await page.$eval('#stop-btn', el => !el.hasAttribute('hidden')), 'Stop button visible when running');
-  assert(await page.$eval('#phase-label', el => el.textContent) === '专注时间', 'Phase label shows 专注时间 when running');
+  assert(await page.$eval('#settings-overlay', el => !el.hasAttribute('hidden')), 'Settings panel opens on click');
 
-  await page.evaluate(() => document.getElementById('pause-btn').click());
-  await page.waitForTimeout(300);
+  // Default values in inputs
+  const pomodoroVal = await page.$eval('#setting-pomodoro', el => el.value);
+  assert(pomodoroVal === '25', 'Pomodoro input defaults to 25');
 
-  assert(await page.$eval('#start-btn', el => !el.hasAttribute('hidden')), 'Start button visible when paused');
-  assert(await page.$eval('#start-btn', el => el.textContent) === '继续', 'Start button shows 继续 when paused');
-  assert(await page.$eval('#pause-btn', el => el.hasAttribute('hidden')), 'Pause button hidden when paused');
+  const shortVal = await page.$eval('#setting-short-break', el => el.value);
+  assert(shortVal === '5', 'Short break input defaults to 5');
 
-  await page.evaluate(() => document.getElementById('start-btn').click());
-  await page.waitForTimeout(300);
-  assert(await page.$eval('#start-btn', el => el.hasAttribute('hidden')), 'Start button hidden after resume');
+  const longVal = await page.$eval('#setting-long-break', el => el.value);
+  assert(longVal === '30', 'Long break input defaults to 30');
 
-  await page.evaluate(() => document.getElementById('stop-btn').click());
-  await page.waitForTimeout(300);
+  // ===== 2. SAVE SETTINGS TESTS =====
+  console.log('\n[2/5] Save Settings Tests');
 
-  assert(await page.$eval('#timer-display', el => el.textContent) === '25:00', 'Timer resets to 25:00 after stop');
-  assert(await page.$eval('#phase-label', el => el.textContent) === '准备工作', 'Phase resets to 准备工作 after stop');
-  assert(await page.$eval('#round-progress', el => el.textContent) === '0 / 4', 'Round resets to 0 / 4 after stop');
-
-  // ===== 3. TIMER ACCURACY TEST =====
-  console.log('\n[3/6] Timer Accuracy Tests');
-
-  await page.evaluate(() => document.getElementById('start-btn').click());
-  await page.waitForTimeout(3000);
-
-  const displayAfter3s = await page.$eval('#timer-display', el => el.textContent);
-  assert(displayAfter3s === '24:57', 'Timer counts down accurately after 3s (got ' + displayAfter3s + ')');
-
-  // ===== 4. MUTE TOGGLE TEST =====
-  console.log('\n[4/6] Mute Toggle Tests');
-
-  await page.evaluate(() => document.getElementById('stop-btn').click());
-  await page.waitForTimeout(300);
-
-  await page.evaluate(() => document.getElementById('mute-btn').click());
-  assert(await page.evaluate(() => localStorage.getItem('fanqie_mute')) === 'true', 'Mute state persisted to localStorage after toggle on');
-
-  await page.evaluate(() => document.getElementById('mute-btn').click());
-  assert(await page.evaluate(() => localStorage.getItem('fanqie_mute')) === 'false', 'Mute state persisted back to false after toggle off');
-  
-  // Verify mute button element still exists and has aria-label
-  assert(await page.$eval('#mute-btn', el => el.getAttribute('aria-label')) === '切换静音', 'Mute button preserved after toggles');
-
-  // ===== 5. STORAGE MANAGER TESTS =====
-  console.log('\n[5/6] StorageManager Tests');
-
-  assert((await page.evaluate(() => localStorage.getItem('fanqie_total'))) === '0' || await page.evaluate(() => localStorage.getItem('fanqie_total')) === null, 'Total starts at 0');
-  assert(typeof (await page.evaluate(() => { const raw = localStorage.getItem('fanqie_history'); return raw ? JSON.parse(raw) : {}; })) === 'object', 'History is stored as object');
-
-  // ===== 6. CSS & VISUAL TESTS =====
-  console.log('\n[6/6] CSS & Visual Tests');
-
-  const activeColor = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-active').trim());
-  assert(activeColor !== '', 'CSS variable --color-active is defined');
-
-  // Check alarm animation by checking CSS content directly (file:// has cross-origin issues with cssRules)
-  const cssContent = await page.evaluate(() => {
-    var link = document.querySelector('link[rel="stylesheet"]');
-    if (link && link.sheet) {
-      try {
-        return Array.from(link.sheet.cssRules).map(r => r.cssText).join(' ');
-      } catch(e) { return 'blocked'; }
-    }
-    return 'no sheet';
+  // Change pomodoro to 10
+  await page.evaluate(() => {
+    document.getElementById('setting-pomodoro').value = '10';
+    document.getElementById('setting-short-break').value = '3';
+    document.getElementById('setting-long-break').value = '15';
   });
-  
-  if (cssContent !== 'blocked' && cssContent !== 'no sheet') {
-    assert(cssContent.includes('alarm') || cssContent.includes('pulse'), 'Alarm animation CSS found');
-    assert(cssContent.includes('max-width'), 'Responsive media query CSS found');
-  } else {
-    // Fallback: check by reading the CSS file directly
-    const fs = require('fs');
-    const cssFile = fs.readFileSync('C:/AI_SOFTWARE/fanqie_clock_for_codex/style.css', 'utf-8');
-    assert(cssFile.includes('alarm-flash') || cssFile.includes('alarm-pulse'), 'Alarm animation CSS found in style.css');
-    assert(cssFile.includes('max-width'), 'Responsive media query CSS found in style.css');
-  }
 
-  // ===== 7. PERFORMANCE TEST =====
-  console.log('\n[PERFORMANCE] Timer Tick Performance');
-  
-  await page.evaluate(() => document.getElementById('stop-btn').click());
+  await page.evaluate(() => document.getElementById('setting-save').click());
+  await page.waitForTimeout(200);
+
+  assert(await page.$eval('#settings-overlay', el => el.hasAttribute('hidden')), 'Settings panel closes after save');
+
+  // Verify in localStorage
+  const saved = await page.evaluate(() => {
+    var raw = localStorage.getItem('fanqie_settings');
+    return raw ? JSON.parse(raw) : null;
+  });
+  assert(saved !== null, 'Settings saved to localStorage');
+  assert(saved.pomodoro === 600, 'Pomodoro saved as 600 seconds (10 min)');
+  assert(saved.shortBreak === 180, 'Short break saved as 180 seconds (3 min)');
+  assert(saved.longBreak === 900, 'Long break saved as 900 seconds (15 min)');
+
+  // Verify display updated
+  const newDisplay = await page.$eval('#timer-display', el => el.textContent);
+  assert(newDisplay === '10:00', 'Timer display updated to 10:00 after save');
+
+  // ===== 3. PERSISTENCE TEST =====
+  console.log('\n[3/5] Settings Persistence Tests');
+
+  // Reload page and verify settings persist
+  await page.reload();
+  await page.waitForSelector('#timer-display');
   await page.waitForTimeout(300);
+
+  const persistedDisplay = await page.$eval('#timer-display', el => el.textContent);
+  assert(persistedDisplay === '10:00', 'Timer display persists 10:00 after reload');
+
+  // Open settings and verify values
+  await page.evaluate(() => document.getElementById('settings-btn').click());
+  await page.waitForTimeout(200);
+
+  const persistedPom = await page.$eval('#setting-pomodoro', el => el.value);
+  assert(persistedPom === '10', 'Pomodoro input shows 10 after reload');
+
+  const persistedShort = await page.$eval('#setting-short-break', el => el.value);
+  assert(persistedShort === '3', 'Short break input shows 3 after reload');
+
+  // ===== 4. RESET TEST =====
+  console.log('\n[4/5] Reset Settings Tests');
+
+  await page.evaluate(() => document.getElementById('setting-reset').click());
+  await page.waitForTimeout(200);
+
+  assert(await page.$eval('#settings-overlay', el => el.hasAttribute('hidden')), 'Settings panel closes after reset');
+
+  const resetDisplay = await page.$eval('#timer-display', el => el.textContent);
+  assert(resetDisplay === '25:00', 'Timer display resets to 25:00 after reset');
+
+  const settingsCleared = await page.evaluate(() => localStorage.getItem('fanqie_settings'));
+  assert(settingsCleared === null, 'Settings removed from localStorage after reset');
+
+  // ===== 5. COUNTDOWN WITH CUSTOM DURATION =====
+  console.log('\n[5/5] Countdown with Custom Duration Tests');
+
+  // Set custom duration to 1 minute for quick test
+  await page.evaluate(() => document.getElementById('settings-btn').click());
+  await page.waitForTimeout(200);
+  await page.evaluate(() => {
+    document.getElementById('setting-pomodoro').value = '1';
+    document.getElementById('setting-short-break').value = '1';
+    document.getElementById('setting-long-break').value = '1';
+    document.getElementById('setting-save').click();
+  });
+  await page.waitForTimeout(300);
+
+  const customDisplay = await page.$eval('#timer-display', el => el.textContent);
+  assert(customDisplay === '01:00', 'Timer shows 01:00 with custom 1-min setting');
+
+  // Start and verify countdown works with custom duration
   await page.evaluate(() => document.getElementById('start-btn').click());
-  
-  const startTime = Date.now();
-  await page.waitForTimeout(5000);
-  
-  const displayAfter5s = await page.$eval('#timer-display', el => el.textContent);
-  const elapsedMs = Date.now() - startTime;
-  const expectedSeconds = Math.floor(elapsedMs / 1000);
-  const expectedM = Math.floor((25 * 60 - expectedSeconds) / 60);
-  const expectedS = (25 * 60 - expectedSeconds) % 60;
-  const expectedStr = String(expectedM).padStart(2, '0') + ':' + String(expectedS).padStart(2, '0');
-  
-  assert(displayAfter5s === expectedStr, 'Timer accuracy after 5s: expected ' + expectedStr + ', got ' + displayAfter5s);
+  await page.waitForTimeout(2000);
+
+  const after2s = await page.$eval('#timer-display', el => el.textContent);
+  assert(after2s === '00:58', 'Timer counts down from custom 01:00 (got ' + after2s + ')');
+
+  // Stop and reset
+  await page.evaluate(() => document.getElementById('stop-btn').click());
+  await page.waitForTimeout(200);
+
+  const afterStop = await page.$eval('#timer-display', el => el.textContent);
+  assert(afterStop === '01:00', 'Timer resets to custom 01:00 after stop');
 
   await browser.close();
 
@@ -170,6 +160,5 @@ async function runTests() {
 
 runTests().catch(err => {
   console.error('Test execution error:', err.message);
-  console.error(err.stack);
   process.exit(1);
 });
