@@ -230,6 +230,7 @@
     _pendingPhase: null,
     alarmActive: false,
     selectedTask: '',
+    currentSessionTask: ''
 
     el: {},
     _settings: null,
@@ -303,7 +304,6 @@
           var name = self.el.taskSelect.value.trim();
           if (name) {
             StorageManager.addTask(name);
-            self.selectedTask = name;
             self.el.taskDropdown.classList.remove('show');
             self.el.taskSelect.blur();
           }
@@ -322,6 +322,12 @@
       }
       if (!AudioManager.ctx) {
         AudioManager.getCtx();
+      }
+
+      // Capture current task from input when starting
+      this.currentSessionTask = this.el.taskSelect ? this.el.taskSelect.value.trim() : '';
+      if (this.currentSessionTask) {
+        StorageManager.addTask(this.currentSessionTask);
       }
 
       if (this.state === PHASES.IDLE) {
@@ -359,6 +365,7 @@
       this.endTime = null;
       this._pendingPhase = null;
       this.state = PHASES.IDLE;
+      this.currentSessionTask = '';
       this._settings = StorageManager.getSettings();
       this.remaining = this._settings.pomodoro;
       this.pomodorosInRound = 0;
@@ -391,8 +398,8 @@
         this.pomodorosInRound++;
         StorageManager.incrementTotal();
         StorageManager.addPomodoroToday();
-        if (this.selectedTask) {
-          StorageManager.addPomodoroToTask(this.selectedTask);
+        if (this.currentSessionTask) {
+          StorageManager.addPomodoroToTask(this.currentSessionTask);
         }
         this.updateStats();
         this.renderHistory();
@@ -611,13 +618,11 @@
     selectTaskFromDropdown(name) {
       this.el.taskSelect.value = name;
       StorageManager.addTask(name);
-      this.selectedTask = name;
       this.el.taskDropdown.classList.remove('show');
       this.el.taskSelect.blur();
     },
 
     clearTask() {
-      this.selectedTask = '';
       this.el.taskSelect.value = '';
     },
 
