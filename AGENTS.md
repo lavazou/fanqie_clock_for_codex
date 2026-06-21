@@ -17,6 +17,12 @@
 5. 修改代码前必读 `docs/implementation-plan.md`
 6. CSS 变量管理所有主题色，禁止硬编码颜色值（除 transparent/inherit 外）
 
+## Hard Stop — 禁止绕过流程
+1. **禁止跳过 iterative-dev 写实现代码** — 当任务涉及实现 backlog 中的功能时，必须调用 `iterative-dev` skill，禁止自行直接编写功能代码
+2. **禁止跳过验证 gate** — 每个功能实现后必须经过 `code-review` → `security-audit` → `test-verify` 流程，不得省略
+3. **禁止静默推进 phase** — 声称某个 phase "完成"之前，必须先验证该 phase 的 validation gate（见 implementation-plan.md）
+4. **如果你发现自己正在直接写功能代码，停下来** — 退后一步，检查当前项目阶段，调用 skill-router 路由
+
 ## Evidence Requirements
 - 每次声称"完成"必须提供浏览器运行截图或功能描述证据
 - 每次 commit 前必须验证 `index.html` 在浏览器中可正常打开
